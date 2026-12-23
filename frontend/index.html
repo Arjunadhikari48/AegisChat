@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisChat — Secure AI Chat</title>
+  <link rel="icon" type="image/png" href="/static/aegischat-brand-transparent.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#050816] text-slate-100 h-screen overflow-hidden font-sans antialiased relative">
+
+  <!-- ============ 3D BACKGROUND ============ -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+    <div class="noise"></div>
+  </div>
+
+  <!-- ================= AUTH SCREEN ================= -->
+  <div id="auth-screen" class="relative z-10 flex items-center justify-center h-full px-4">
+    <div class="auth-card tilt w-full max-w-md">
+      <div class="auth-card-inner">
+
+        <div class="flex flex-col items-center mb-7">
+          <div class="logo-box mb-4">
+            <img src="/static/aegischat-brand-transparent.png" alt="AegisChat logo" />
+          </div>
+          <h1 class="text-3xl font-extrabold tracking-tight gradient-text">AegisChat</h1>
+        <p class="text-slate-400 text-sm mt-1">Your personal space for AI conversations</p>
+        </div>
+
+        <div class="tabs-wrap mb-6">
+          <button id="tab-login" class="tab-btn">Login</button>
+          <button id="tab-register" class="tab-btn">Register</button>
+        </div>
+
+        <form id="auth-form" class="space-y-4">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Email</label>
+            <input id="email" type="email" required placeholder="you@example.com"
+              class="input-3d w-full mt-1.5 px-4 py-3 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Password</label>
+            <input id="password" type="password" required minlength="6" placeholder="••••••••"
+              class="input-3d w-full mt-1.5 px-4 py-3 rounded-xl text-sm" />
+          </div>
+          <button id="auth-submit" type="submit" class="btn-3d w-full py-3 rounded-xl font-semibold text-sm">
+            Login
+          </button>
+        </form>
+
+        <p id="auth-error" class="text-red-400 text-xs mt-4 text-center hidden"></p>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500 mt-4 relative z-10">
+        🔒 Your chat history stays with your account
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= CHAT SCREEN ================= -->
+  <div id="chat-screen" class="hidden h-full flex relative z-10">
+
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden md:hidden"></div>
+
+    <aside id="sidebar"
+      class="sidebar-3d fixed md:relative z-40 w-72 h-full flex flex-col -translate-x-full md:translate-x-0 transition-transform duration-300">
+
+      <div class="p-4 border-b border-white/5">
+        <div class="flex items-center gap-3">
+          <div class="logo-box small">
+            <img src="/static/aegischat-brand-transparent.png" alt="AegisChat" />
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-lg font-extrabold gradient-text leading-none">AegisChat</h2>
+            <p id="user-email" class="text-[11px] text-slate-500 mt-1 truncate"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 pb-2">
+        <button id="new-chat-btn" class="btn-3d w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Chat
+        </button>
+      </div>
+
+      <div class="px-3 pb-3">
+        <label class="search-box flex items-center gap-2 px-3 rounded-xl">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="conversation-search" type="search" placeholder="Search conversations" aria-label="Search conversations" class="w-full bg-transparent py-2 text-xs text-slate-200 placeholder-slate-500 outline-none" />
+        </label>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-3 pb-3 space-y-1" id="conversation-list"></div>
+
+      <div class="p-3 border-t border-white/5">
+        <button id="logout-btn" class="logout-btn w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0">
+      <header class="topbar flex items-center gap-3 px-4 md:px-6 py-3">
+        <button id="menu-btn" class="md:hidden p-2 -ml-1 rounded-lg hover:bg-white/5 text-slate-300">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="online-dot"></span>
+          <h3 id="chat-title" class="font-semibold text-slate-200 truncate">New Chat</h3>
+        </div>
+        <span class="ml-auto text-[11px] text-slate-500 hidden sm:flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          AI assistant
+        </span>
+      </header>
+
+      <div id="messages" class="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-5"></div>
+
+      <div id="empty-state" class="flex-1 hidden flex-col items-center justify-center px-6 text-center">
+        <div class="logo-box mb-5" style="width:116px;height:116px;">
+          <img src="/static/aegischat-brand-transparent.png" alt="AegisChat" style="width:92px;height:92px;" />
+        </div>
+        <h3 class="text-2xl font-bold gradient-text">How can I help you today?</h3>
+        <p class="text-slate-400 text-sm mt-2 max-w-md">Ask a question, explore an idea, or draft something new. Your conversation history is tied to your account.</p>
+        <div class="flex flex-wrap justify-center gap-2 mt-4" aria-label="Chat features">
+          <span class="feature-pill">Live replies</span>
+          <span class="feature-pill">Voice input</span>
+          <span class="feature-pill">Image and document uploads</span>
+          <span class="feature-pill">Searchable history</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 mt-7 w-full max-w-xl">
+          <button class="suggestion chip-3d">💡 Explain quantum computing simply</button>
+          <button class="suggestion chip-3d">✍️ Write a Python REST API example</button>
+          <button class="suggestion chip-3d">🧠 Summarize a research paper</button>
+          <button class="suggestion chip-3d">🐛 Debug my code snippet</button>
+        </div>
+      </div>
+
+      <div class="px-4 md:px-8 pb-4 md:pb-6">
+        <form id="message-form" class="relative max-w-4xl mx-auto">
+          <input id="file-input" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.docx,.txt,.md,.csv" class="hidden" />
+          <div id="attachment-preview" class="attachment-preview hidden mb-2"></div>
+          <div class="composer-3d flex items-end gap-2 p-2 rounded-2xl">
+            <button id="attach-btn" type="button" title="Attach images or documents" aria-label="Attach images or documents"
+              class="mic-btn shrink-0 w-10 h-10 rounded-xl flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+            </button>
+            <textarea id="message-input" rows="1" placeholder="Message AegisChat..."
+              class="flex-1 resize-none bg-transparent px-3 py-2.5 text-sm placeholder-slate-500 focus:outline-none max-h-40"></textarea>
+
+            <button id="mic-btn" type="button" title="Voice input"
+              class="mic-btn shrink-0 w-10 h-10 rounded-xl flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </button>
+
+            <button id="speak-btn" type="button" title="Toggle voice reply"
+              class="speak-btn shrink-0 w-10 h-10 rounded-xl flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+
+            <button id="send-btn" type="submit" class="send-btn-3d shrink-0 w-10 h-10 rounded-xl flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between px-2 mt-2">
+            <p class="text-[11px] text-slate-600">Attach images or PDF, DOCX, TXT, MD, CSV · Shift + Enter for a new line</p>
+            <p id="message-count" class="text-[11px] text-slate-600">0 characters</p>
+          </div>
+          <p class="text-center text-[11px] text-slate-600 mt-1">AegisChat may make mistakes. Verify important info.</p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>
