@@ -2,6 +2,19 @@
 
 A browser-based AI chat application built with FastAPI, PostgreSQL, and a static HTML/CSS/JavaScript client. It provides saved per-user conversations, streamed Groq replies, image and document attachments, searchable and deletable chat history, and optional browser voice tools.
 
+## Repository and clone
+
+GitHub repository: [Arjunadhikari48/AegisChat](https://github.com/Arjunadhikari48/AegisChat)
+
+Clone the project with Git:
+
+```powershell
+git clone https://github.com/Arjunadhikari48/AegisChat.git
+cd AegisChat
+```
+
+Then follow [Run locally on Windows](#run-locally-on-windows) to create the virtual environment and start the app.
+
 ## Project owner
 
 - **Name:** Arjun Adhikari
